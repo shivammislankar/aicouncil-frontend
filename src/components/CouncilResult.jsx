@@ -3,6 +3,10 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 
 export default function CouncilResult({ data }) {
+  // Greetings and simple questions are answered by one agent, so there is no
+  // council reasoning to show.
+  const singleAgent = Object.keys(data.flow).length <= 1;
+
   return (
     <div className="space-y-8">
 
@@ -23,25 +27,27 @@ export default function CouncilResult({ data }) {
       </div>
 
       {/* Reasoning */}
-      <details className="p-6 rounded-xl border border-border bg-card">
-        <summary className="cursor-pointer text-lg font-semibold">
-          How Veritas Reasoned
-        </summary>
+      {!singleAgent && (
+        <details className="p-6 rounded-xl border border-border bg-card">
+          <summary className="cursor-pointer text-lg font-semibold">
+            How Veritas Reasoned
+          </summary>
 
-        <div className="space-y-6 mt-4">
-          {Object.entries(data.flow).map(([role, content]) => (
-            <section key={role}>
-              <h3 className="text-xl font-bold mb-2">{role}</h3>
+          <div className="space-y-6 mt-4">
+            {Object.entries(data.flow).map(([role, content]) => (
+              <section key={role}>
+                <h3 className="text-xl font-bold mb-2">{role}</h3>
 
-              <div className="prose prose-neutral max-w-none">
-                <ReactMarkdown remarkPlugins={[remarkGfm]}>
-                  {content}
-                </ReactMarkdown>
-              </div>
-            </section>
-          ))}
-        </div>
-      </details>
+                <div className="prose prose-neutral max-w-none">
+                  <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                    {content}
+                  </ReactMarkdown>
+                </div>
+              </section>
+            ))}
+          </div>
+        </details>
+      )}
 
     </div>
   );
