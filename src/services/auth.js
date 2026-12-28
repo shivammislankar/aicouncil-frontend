@@ -25,6 +25,29 @@ export async function requestOtp() {
   return authed("/api/auth/otp/request", { method: "POST" });
 }
 
+/**
+ * requestOtp() for the pages: never throws, and turns every way a send can
+ * fail into a message the visitor can act on.
+ */
+export async function sendVerificationCode() {
+  try {
+    const { response, data } = await requestOtp();
+    if (response.ok) return { sent: true, error: "" };
+    if (response.status === 429) {
+      return { sent: false, error: data.error || "Too many codes requested. Wait a few minutes." };
+    }
+    if (response.status === 503) {
+      return {
+        sent: false,
+        error: "Email verification isn't switched on yet. Your account works without it for now — head to the council.",
+      };
+    }
+    return { sent: false, error: data.error || "Could not send a new code. Try again in a minute." };
+  } catch {
+    return { sent: false, error: "Could not reach the server. Check your connection and try again." };
+  }
+}
+
 /** Check the code for the signed-in account's own address. */
 export async function verifyOtp(code) {
   const result = await authed("/api/auth/otp/verify", {
