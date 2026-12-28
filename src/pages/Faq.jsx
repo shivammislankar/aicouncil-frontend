@@ -5,7 +5,7 @@ import Footer from "../components/Footer";
 const faqs = [
   {
     q: "What is Veritas?",
-    a: "Veritas is a reasoning workspace where five specialised AI roles — Analyst, Strategist, Critic, Optimizer and Synthesizer — deliberate on your question in sequence. You get one final answer, but you can also inspect exactly what each role contributed on the way there.",
+    a: "Veritas is a reasoning workspace where five specialised AI roles — Analyst, Strategist, Critic, Optimizer and Synthesizer — deliberate on your question in sequence. You get one final answer, but you can also inspect exactly what each role contributed on the way there. Simple questions that don't need a council are answered by one role.",
   },
   {
     q: "How is this different from asking a chatbot once?",
