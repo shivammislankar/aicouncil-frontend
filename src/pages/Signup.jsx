@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { createUserWithEmailAndPassword } from 'firebase/auth';
 import { auth } from '../services/firebase';
-import { requestOtp } from '../services/auth';
+import { sendVerificationCode } from '../services/auth';
 import GitHubButton from '../components/GitHubButton';
 import { Mail, Lock, AlertCircle, ArrowRight, UserPlus } from 'lucide-react';
 import usePageMeta from '../hooks/usePageMeta';
@@ -35,12 +35,12 @@ export default function Signup() {
       await createUserWithEmailAndPassword(auth, email, password);
 
       // Fire the verification code now so it's waiting in the inbox when the
-      // /verify-email page loads. Best-effort: if sending isn't configured
-      // yet (503) or fails, the verify page explains and offers a resend.
-      await requestOtp().catch(() => null);
+      // /verify-email page loads. The account exists either way, so a failed
+      // send still moves on: the verify page shows the error and a resend.
+      const { sent, error: sendError } = await sendVerificationCode();
 
       // redirect to email verification (not straight to the council)
-      navigate('/verify-email');
+      navigate('/verify-email', { state: { codeSent: sent, sendError } });
     } catch (err) {
       console.error(err);
 
